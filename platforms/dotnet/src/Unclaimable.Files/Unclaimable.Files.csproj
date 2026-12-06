@@ -13,6 +13,7 @@
     <PackageIcon>unclaimable-icon.png</PackageIcon>
     <PackageTags>filename;filename-validation;reserved-names;files;validation;dotnet;netstandard;cross-platform</PackageTags>
     <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>$(UnclaimableBaselineVersion)</PackageValidationBaselineVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Unclaimable/Unclaimable.csproj" />
