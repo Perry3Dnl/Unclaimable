@@ -1,6 +1,9 @@
 <Project>
   <PropertyGroup>
     <UnclaimableVersion>1.0.0</UnclaimableVersion>
+    <!-- Latest version published to nuget.org. Package validation compares the public API against it.
+         The release workflow moves it forward after each publish. -->
+    <UnclaimableBaselineVersion>1.0.0</UnclaimableBaselineVersion>
 
     <Authors>Perry3D.nl</Authors>
     <Copyright>Copyright (c) 2026 Perry3D.nl</Copyright>

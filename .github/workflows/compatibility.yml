@@ -68,20 +68,20 @@ jobs:
             echo "Verified identical 0.8.5 and 1.0.0 decisions for $mode ($(wc -l < "artifacts/compat/current-$mode.tsv") inputs)."
           done
 
-      # Compare against the latest published 0.x version; also retain the frozen 0.8.0 default-behavior tests.
-      - name: Validate core public API against latest published NuGet baseline (v0.8.5)
+      # Compare against the latest published release (UnclaimableBaselineVersion); also retain the frozen 0.8.0 default-behavior tests.
+      - name: Validate core public API against latest published NuGet release
         run: dotnet pack platforms/dotnet/src/Unclaimable/Unclaimable.csproj --configuration Release --output artifacts/compat
 
-      - name: Validate ASP.NET Core public API against latest published NuGet baseline (v0.8.5)
+      - name: Validate ASP.NET Core public API against latest published NuGet release
         run: dotnet pack platforms/dotnet/src/Unclaimable.AspNetCore/Unclaimable.AspNetCore.csproj --configuration Release --output artifacts/compat
 
-      - name: Validate Email public API against latest published NuGet baseline (v0.8.5)
+      - name: Validate Email public API against latest published NuGet release
         run: dotnet pack platforms/dotnet/src/Unclaimable.Email/Unclaimable.Email.csproj --configuration Release --output artifacts/compat
 
-      - name: Validate Extended public API against latest published NuGet baseline (v0.8.5)
+      - name: Validate Extended public API against latest published NuGet release
         run: dotnet pack platforms/dotnet/src/Unclaimable.Extended/Unclaimable.Extended.csproj --configuration Release --output artifacts/compat
 
-      - name: Validate FluentValidation public API against latest published NuGet baseline (v0.8.5)
+      - name: Validate FluentValidation public API against latest published NuGet release
         run: dotnet pack platforms/dotnet/src/Unclaimable.FluentValidation/Unclaimable.FluentValidation.csproj --configuration Release --output artifacts/compat
 
 

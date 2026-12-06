@@ -357,3 +357,39 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --clobber
 
+      - name: Move package validation baseline to this release
+        # CI validates package APIs against UnclaimableBaselineVersion, which downloads that
+        # version from nuget.org. Keeping it on the newest release sends those downloads there.
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build-and-validate.outputs.version }}
+        run: |
+          set -euo pipefail
+          FILE=Directory.Build.props
+          RESPONSE="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${FILE}?ref=main")"
+          SHA="$(jq -r .sha <<<"$RESPONSE")"
+          jq -r .content <<<"$RESPONSE" | base64 -d > "$RUNNER_TEMP/props"
+
+          CURRENT="$(sed -n 's|.*<UnclaimableBaselineVersion>\(.*\)</UnclaimableBaselineVersion>.*|\1|p' "$RUNNER_TEMP/props")"
+          if [ -z "$CURRENT" ]; then
+            echo "::warning::UnclaimableBaselineVersion not found in ${FILE} on main; baseline not moved."
+            exit 0
+          fi
+          NEWEST="$(printf '%s\n%s\n' "$CURRENT" "$VERSION" | sort -V | tail -n1)"
+          if [ "$CURRENT" = "$VERSION" ] || [ "$NEWEST" != "$VERSION" ]; then
+            echo "Baseline stays at ${CURRENT}."
+            exit 0
+          fi
+
+          sed -i "s|<UnclaimableBaselineVersion>.*</UnclaimableBaselineVersion>|<UnclaimableBaselineVersion>${VERSION}</UnclaimableBaselineVersion>|" "$RUNNER_TEMP/props"
+          if ! gh api --method PUT "repos/${GITHUB_REPOSITORY}/contents/${FILE}" \
+              -f message="ci: validate package APIs against published v${VERSION}" \
+              -f content="$(base64 -w0 "$RUNNER_TEMP/props")" \
+              -f sha="$SHA" \
+              -f branch=main >/dev/null; then
+            echo "::warning::Could not update ${FILE} on main. Set UnclaimableBaselineVersion to ${VERSION} by hand."
+            exit 0
+          fi
+          echo "UnclaimableBaselineVersion moved from ${CURRENT} to ${VERSION}."
